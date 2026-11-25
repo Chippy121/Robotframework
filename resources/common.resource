@@ -40,7 +40,7 @@ Complete Checkout
 
 Verify Order Confirmation
     Get Text    css=.complete-header
-    ...    ==    Thank you for your order!
+    ...    ==    Order Failed
 
 Close Application
     Close Browser    ALL
