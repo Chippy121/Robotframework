@@ -1,0 +1,50 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '3.12'
+    displayName: 'Set up Python'
+
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '22.x'
+    displayName: 'Set up Node.js'
+
+  - script: |
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+    displayName: 'Install Python dependencies'
+
+  - script: |
+      rfbrowser init chromium
+    displayName: 'Initialize Browser Library'
+
+  - script: |
+      robot --outputdir results \
+        --xunit xunit.xml \
+        --include regression \
+        tests/
+    displayName: 'Execute Robot Framework tests'
+
+  - task: PublishTestResults@2
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: 'JUnit'
+      testResultsFiles: 'results/xunit.xml'
+      failTaskOnFailedTests: true
+      testRunTitle: 'Robot Framework Regression'
+    displayName: 'Publish test results'
+
+  - task: PublishPipelineArtifact@1
+    condition: succeededOrFailed()
+    inputs:
+      targetPath: '$(System.DefaultWorkingDirectory)/results'
+      artifact: 'robot-test-reports'
+    displayName: 'Publish Robot Framework reports'
